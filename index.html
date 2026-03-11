@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceLab – AI Text to Voice Studio</title>
+    <meta name="description" content="Professional AI Text to Voice Studio. 30+ premium voices, 24 languages, instant generation. Transform text into natural speech.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00E5A0;
+            --primary-rgb: 0, 229, 160;
+            --secondary: #818CF8;
+            --secondary-rgb: 129, 140, 248;
+            --accent: #F59E0B;
+            --accent-rgb: 245, 158, 11;
+
+            --bg-main: #F4F6FA;
+            --bg-surface: #FFFFFF;
+            --bg-elevated: #EEF0F6;
+            --bg-card: rgba(255,255,255,0.85);
+            --bg-input: #F0F2F8;
+
+            --text-primary: #0B0F1A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --text-on-primary: #0B0F1A;
+
+            --border: rgba(0,0,0,0.08);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 24px rgba(0,0,0,0.07);
+            --shadow-lg: 0 12px 48px rgba(0,0,0,0.1);
+            --shadow-glow: 0 0 40px rgba(0,229,160,0.12);
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html.dark {
+            --bg-main: #080C18;
+            --bg-surface: #0F1629;
+            --bg-elevated: #1A2240;
+            --bg-card: rgba(15,22,41,0.85);
+            --bg-input: #161D33;
+
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --text-on-primary: #0B0F1A;
+
+            --border: rgba(255,255,255,0.06);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+            --shadow-md: 0 4px 24px rgba(0,0,0,0.3);
+            --shadow-lg: 0 12px 48px rgba(0,0,0,0.4);
+            --shadow-glow: 0 0 50px rgba(0,229,160,0.15);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-secondary);
+            line-height: 1.65;
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+            min-height: 100dvh;
+        }
+        h1,h2,h3,h4,h5,h6 { font-family: 'Syne', sans-serif; color: var(--text-primary); line-height: 1.2; }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; outline: none; background: none; }
+        input, textarea, select { font-family: 'DM Sans', sans-serif; outline: none; border: none; }
+        ::selection { background: var(--primary); color: var(--text-on-primary); }
+
+        ::-webkit-scrollbar { width: 6px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(var(--primary-rgb),0.3); border-radius: 10px; }
+
+        /* ═══════ AMBIENT BG ═══════ */
+        .ambient-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .ambient-orb {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+        html:not(.dark) .ambient-orb { opacity: 0.15; }
+        html.dark .ambient-orb { opacity: 0.1; }
+        .ambient-orb:nth-child(1) { width: 500px; height: 500px; background: var(--primary); top: -15%; left: -10%; animation-delay: 0s; }
+        .ambient-orb:nth-child(2) { width: 400px; height: 400px; background: var(--secondary); top: 40%; right: -12%; animation-delay: -7s; animation-duration: 24s; }
+        .ambient-orb:nth-child(3) { width: 350px; height: 350px; background: var(--accent); bottom: -5%; left: 30%; animation-delay: -14s; animation-duration: 22s; }
+        @keyframes orbFloat {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(40px,-30px) scale(1.08); }
+            66% { transform: translate(-30px,40px) scale(0.94); }
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+        /* ═══════ HEADER ═══════ */
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+            padding: 12px 0;
+            background: rgba(var(--bg-main-rgb, 244,246,250), 0.72);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all var(--transition);
+        }
+        html.dark .header { background: rgba(8,12,24,0.78); }
+        .header.scrolled { padding: 8px 0; box-shadow: var(--shadow-md); }
+        .nav { display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            display: flex; align-items: center; justify-content: center;
+            color: #0B0F1A; font-size: 1rem;
+            box-shadow: 0 2px 12px rgba(var(--primary-rgb),0.3);
+        }
+        .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--text-primary); }
+        .logo-text span { color: var(--primary); }
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .theme-btn, .menu-btn {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 1rem; transition: all var(--transition);
+        }
+        .theme-btn:hover, .menu-btn:hover { color: var(--primary); border-color: rgba(var(--primary-rgb),0.3); background: rgba(var(--primary-rgb),0.08); }
+
+        /* ═══════ DRAWER ═══════ */
+        .drawer-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .drawer-overlay.visible { opacity: 1; pointer-events: all; }
+        .drawer {
+            position: fixed; top: 0; right: 0; width: 380px; max-width: 92vw;
+            height: 100dvh; background: var(--bg-surface); z-index: 201;
+            transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+            overflow-y: auto; border-left: 1px solid var(--border);
+        }
+        .drawer.open { transform: translateX(0); }
+        .drawer-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; background: var(--bg-surface); z-index: 2;
+        }
+        .drawer-header h3 { font-size: 1.1rem; font-weight: 700; }
+        .drawer-close {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 1rem; transition: all var(--transition);
+        }
+        .drawer-close:hover { color: #EF4444; border-color: rgba(239,68,68,0.3); }
+
+        .drawer-section { border-bottom: 1px solid var(--border); }
+        .drawer-section-toggle {
+            width: 100%; display: flex; align-items: center; gap: 12px;
+            padding: 16px 24px; font-size: 0.95rem; font-weight: 600;
+            color: var(--text-primary); transition: all var(--transition);
+        }
+        .drawer-section-toggle:hover { color: var(--primary); background: rgba(var(--primary-rgb),0.04); }
+        .drawer-section-toggle i.fa-chevron-right { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); transition: transform 0.3s; }
+        .drawer-section.open .drawer-section-toggle i.fa-chevron-right { transform: rotate(90deg); color: var(--primary); }
+        .drawer-section-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+        .drawer-section.open .drawer-section-body { max-height: 3000px; }
+        .drawer-section-inner { padding: 0 24px 20px; }
+
+        .d-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .d-feature-item {
+            padding: 16px 14px; border-radius: var(--radius-md);
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            transition: all var(--transition);
+        }
+        .d-feature-item:hover { border-color: rgba(var(--primary-rgb),0.3); transform: translateY(-2px); }
+        .d-feature-item i { color: var(--primary); font-size: 1.1rem; margin-bottom: 8px; display: block; }
+        .d-feature-item h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+        .d-feature-item p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+
+        .d-steps { display: flex; flex-direction: column; gap: 14px; }
+        .d-step {
+            display: flex; align-items: flex-start; gap: 14px;
+            padding: 14px; border-radius: var(--radius-md);
+            background: var(--bg-elevated); border: 1px solid var(--border);
+        }
+        .d-step-num {
+            width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            color: #0B0F1A; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.85rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .d-step h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 2px; }
+        .d-step p { font-size: 0.78rem; color: var(--text-muted); }
+
+        .d-lang-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .d-lang-tag {
+            padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600;
+            background: var(--bg-elevated); border: 1px solid var(--border);
+            color: var(--text-secondary); transition: all var(--transition);
+        }
+        .d-lang-tag:hover { border-color: var(--primary); color: var(--primary); }
+
+        .d-faq-item { margin-bottom: 10px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border); overflow: hidden; }
+        .d-faq-q {
+            width: 100%; padding: 14px 16px; font-size: 0.85rem; font-weight: 600;
+            color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;
+            text-align: left; transition: color var(--transition); gap: 8px;
+        }
+        .d-faq-q:hover { color: var(--primary); }
+        .d-faq-q i { font-size: 0.7rem; color: var(--text-muted); transition: transform 0.3s; flex-shrink: 0; }
+        .d-faq-item.open .d-faq-q i { transform: rotate(180deg); color: var(--primary); }
+        .d-faq-a { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+        .d-faq-a-inner { padding: 0 16px 14px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.7; }
+
+        .d-dev-card { text-align: center; padding: 24px 16px; border-radius: var(--radius-lg); background: var(--bg-elevated); border: 1px solid var(--border); }
+        .d-dev-avatar {
+            width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne'; font-weight: 800; font-size: 1.5rem; color: #0B0F1A;
+        }
+        .d-dev-card h4 { font-size: 1.05rem; margin-bottom: 4px; }
+        .d-dev-card .d-dev-role { font-size: 0.82rem; color: var(--primary); font-weight: 600; margin-bottom: 10px; }
+        .d-dev-card p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.7; }
+        .d-contact-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 24px; border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            color: #0B0F1A; font-weight: 700; font-size: 0.88rem;
+            transition: all var(--transition); box-shadow: 0 4px 16px rgba(var(--primary-rgb),0.3);
+        }
+        .d-contact-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(var(--primary-rgb),0.4); }
+
+        /* ═══════ HERO ═══════ */
+        .hero {
+            padding: 100px 0 40px; text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 7px 18px; border-radius: 50px; font-size: 0.78rem; font-weight: 700;
+            background: rgba(var(--primary-rgb),0.1); color: var(--primary);
+            border: 1px solid rgba(var(--primary-rgb),0.2);
+            letter-spacing: 0.5px; text-transform: uppercase;
+            animation: fadeUp 0.7s ease-out;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5.5vw, 3.2rem); font-weight: 800;
+            margin: 20px 0 14px; letter-spacing: -0.5px;
+            animation: fadeUp 0.7s ease-out 0.1s both;
+        }
+        .text-glow {
+            background: linear-gradient(135deg, var(--primary), #00B87A, var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: clamp(0.95rem, 2.2vw, 1.1rem); color: var(--text-muted);
+            max-width: 520px; margin: 0 auto; line-height: 1.8;
+            animation: fadeUp 0.7s ease-out 0.2s both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ═══════ TTS CARD ═══════ */
+        .tts-section { padding: 20px 0 60px; }
+        .tts-card {
+            padding: 32px; border-radius: var(--radius-xl);
+            background: var(--bg-card); backdrop-filter: blur(24px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+            animation: fadeUp 0.7s ease-out 0.3s both;
+        }
+
+        /* Language Selector */
+        .control-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .control-label { font-size: 0.82rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; font-family: 'Syne'; }
+        .lang-select {
+            flex: 1; min-width: 200px; padding: 11px 40px 11px 16px; border-radius: var(--radius-md);
+            background: var(--bg-input); color: var(--text-primary); font-size: 16px; font-weight: 500;
+            border: 2px solid transparent; transition: border-color var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center;
+        }
+        .lang-select:focus { border-color: var(--primary); }
+
+        /* Gender Tabs */
+        .gender-filter { display: flex; gap: 8px; margin-bottom: 14px; }
+        .gender-tab {
+            padding: 7px 18px; border-radius: 50px; font-size: 0.82rem; font-weight: 600;
+            background: var(--bg-elevated); color: var(--text-muted);
+            border: 1px solid var(--border); transition: all var(--transition);
+        }
+        .gender-tab:hover { color: var(--text-primary); border-color: rgba(var(--primary-rgb),0.3); }
+        .gender-tab.active {
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            color: #0B0F1A; border-color: transparent;
+            box-shadow: 0 2px 12px rgba(var(--primary-rgb),0.25);
+        }
+
+        /* Voice Grid */
+        .voice-section-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .voice-grid {
+            display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px;
+            scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+        }
+        .voice-grid::-webkit-scrollbar { height: 3px; }
+        .voice-grid::-webkit-scrollbar-thumb { background: rgba(var(--primary-rgb),0.2); border-radius: 4px; }
+        .voice-card {
+            flex: 0 0 auto; width: 115px; padding: 14px 10px; border-radius: var(--radius-md);
+            background: var(--bg-elevated); border: 2px solid transparent;
+            cursor: pointer; transition: all 0.2s; scroll-snap-align: start;
+            text-align: center; position: relative;
+        }
+        .voice-card:hover { border-color: rgba(var(--primary-rgb),0.25); background: rgba(var(--primary-rgb),0.04); }
+        .voice-card.selected {
+            border-color: var(--primary); background: rgba(var(--primary-rgb),0.08);
+            box-shadow: 0 0 16px rgba(var(--primary-rgb),0.15);
+        }
+        .voice-card.selected::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            position: absolute; top: 6px; right: 8px; font-size: 0.6rem;
+            color: var(--primary);
+        }
+        .vc-gender {
+            width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .vc-gender.male { background: rgba(59,130,246,0.15); color: #3B82F6; }
+        .vc-gender.female { background: rgba(236,72,153,0.15); color: #EC4899; }
+        .vc-name { font-size: 0.78rem; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vc-style { font-size: 0.65rem; color: var(--text-muted); line-height: 1.4; }
+        .no-voices-msg { font-size: 0.85rem; color: var(--text-muted); padding: 16px; text-align: center; }
+
+        /* Textarea */
+        .textarea-wrap { position: relative; margin-top: 20px; }
+        .tts-textarea {
+            width: 100%; min-height: 140px; padding: 16px; border-radius: var(--radius-md);
+            background: var(--bg-input); color: var(--text-primary); font-size: 16px;
+            line-height: 1.7; resize: vertical;
+            border: 2px solid transparent; transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .tts-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(var(--primary-rgb),0.1); }
+        .tts-textarea::placeholder { color: var(--text-muted); }
+        .textarea-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
+        .text-actions { display: flex; gap: 6px; }
+        .ta-btn {
+            padding: 6px 14px; border-radius: var(--radius-sm); font-size: 0.78rem; font-weight: 600;
+            background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);
+            display: flex; align-items: center; gap: 5px; transition: all var(--transition);
+        }
+        .ta-btn:hover { color: var(--primary); border-color: rgba(var(--primary-rgb),0.3); background: rgba(var(--primary-rgb),0.06); }
+        .text-counters { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; display: flex; gap: 14px; }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%; padding: 15px; margin-top: 18px; border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            color: #0B0F1A; font-weight: 800; font-size: 1rem; font-family: 'Syne';
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: all var(--transition); position: relative; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(var(--primary-rgb),0.3);
+        }
+        .generate-btn:hover:not(:disabled) { box-shadow: 0 6px 30px rgba(var(--primary-rgb),0.45); transform: translateY(-1px); }
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .generate-btn .spinner {
+            display: none; width: 20px; height: 20px;
+            border: 3px solid rgba(11,15,26,0.2); border-top-color: #0B0F1A;
+            border-radius: 50%; animation: spin 0.7s linear infinite;
+        }
+        .generate-btn.loading .spinner { display: inline-block; }
+        .generate-btn.loading .btn-label { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Loading overlay inside TTS card */
+        .gen-loading {
+            display: none; padding: 28px; text-align: center; margin-top: 20px;
+            border-radius: var(--radius-lg);
+            background: rgba(var(--primary-rgb),0.04);
+            border: 1px solid rgba(var(--primary-rgb),0.1);
+        }
+        .gen-loading.visible { display: block; animation: fadeUp 0.3s ease; }
+        .gen-loading-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+        .gen-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--primary); animation: dotPulse 1.4s ease-in-out infinite;
+        }
+        .gen-dot:nth-child(2) { animation-delay: 0.2s; }
+        .gen-dot:nth-child(3) { animation-delay: 0.4s; }
+        .gen-dot:nth-child(4) { animation-delay: 0.6s; }
+        @keyframes dotPulse { 0%,100% { transform: scale(0.6); opacity: 0.3; } 50% { transform: scale(1.2); opacity: 1; } }
+        .gen-loading p { font-size: 0.88rem; color: var(--text-muted); font-weight: 500; }
+
+        /* Audio Player */
+        .audio-result { display: none; margin-top: 24px; animation: fadeUp 0.5s ease; }
+        .audio-result.visible { display: block; }
+        .player-card {
+            padding: 24px; border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, rgba(var(--primary-rgb),0.06), rgba(var(--secondary-rgb),0.04));
+            border: 1px solid rgba(var(--primary-rgb),0.1);
+        }
+        .waveform { display: flex; align-items: center; justify-content: center; gap: 3px; height: 50px; margin-bottom: 16px; }
+        .wf-bar {
+            width: 4px; border-radius: 3px; height: 6px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            transition: height 0.12s ease;
+        }
+        .player-row { display: flex; align-items: center; gap: 12px; }
+        .play-btn {
+            width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            color: #0B0F1A; display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; transition: all var(--transition);
+        }
+        .play-btn:hover { transform: scale(1.08); box-shadow: 0 4px 16px rgba(var(--primary-rgb),0.35); }
+        .progress-wrap { flex: 1; display: flex; align-items: center; gap: 8px; }
+        .time-lbl { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; min-width: 36px; font-variant-numeric: tabular-nums; }
+        .progress-track {
+            flex: 1; height: 5px; background: var(--bg-elevated); border-radius: 5px;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .progress-fill { height: 100%; width: 0%; border-radius: 5px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.1s linear; }
+        .audio-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+        /* History */
+        .history-section { margin-top: 24px; }
+        .history-toggle-btn {
+            display: flex; align-items: center; gap: 8px; font-size: 0.85rem;
+            font-weight: 600; color: var(--text-muted); padding: 8px 0; transition: color var(--transition);
+        }
+        .history-toggle-btn:hover { color: var(--primary); }
+        .history-toggle-btn i.chevron { margin-left: auto; font-size: 0.7rem; transition: transform 0.3s; }
+        .history-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+        .history-body.open { max-height: 800px; }
+        .history-item {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            border-radius: var(--radius-md); background: var(--bg-elevated);
+            margin-top: 8px; cursor: pointer; transition: all var(--transition);
+        }
+        .history-item:hover { background: rgba(var(--primary-rgb),0.06); }
+        .hi-icon {
+            width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--primary), #00B87A);
+            display: flex; align-items: center; justify-content: center;
+            color: #0B0F1A; font-size: 0.75rem;
+        }
+        .hi-info { flex: 1; min-width: 0; }
+        .hi-text { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hi-meta { font-size: 0.72rem; color: var(--text-muted); }
+        .history-empty { font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 20px; }
+
+        /* ═══════ ABOUT CARDS ═══════ */
+        .about-section { padding: 0 0 80px; }
+        .about-section h2 {
+            font-size: clamp(1.4rem, 3.5vw, 1.8rem); font-weight: 800;
+            text-align: center; margin-bottom: 28px;
+        }
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .about-card {
+            padding: 28px 22px; border-radius: var(--radius-lg);
+            background: var(--bg-card); backdrop-filter: blur(16px);
+            border: 1px solid var(--border); transition: all var(--transition);
+            position: relative; overflow: hidden;
+        }
+        .about-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0; transition: opacity var(--transition);
+        }
+        .about-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .about-card:hover::before { opacity: 1; }
+        .ac-icon {
+            width: 48px; height: 48px; border-radius: 14px; margin-bottom: 16px;
+            background: rgba(var(--primary-rgb),0.1);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--primary);
+        }
+        .about-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+        .about-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; }
+
+        /* ═══════ FOOTER ═══════ */
+        .footer {
+            padding: 28px 0; border-top: 1px solid var(--border);
+            text-align: center; position: relative; z-index: 1;
+        }
+        .footer p { font-size: 0.8rem; color: var(--text-muted); }
+        .footer a { color: var(--primary); font-weight: 600; }
+
+        /* ═══════ TOAST ═══════ */
+        .toast-container { position: fixed; top: 76px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+            padding: 12px 20px; border-radius: var(--radius-md);
+            background: var(--bg-surface); border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg); font-size: 0.85rem; font-weight: 500;
+            color: var(--text-primary); transform: translateX(120%);
+            transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+            display: flex; align-items: center; gap: 8px; max-width: 320px;
+        }
+        .toast.show { transform: translateX(0); }
+        .toast-success i { color: #22C55E; }
+        .toast-error i { color: #EF4444; }
+        .toast-info i { color: var(--primary); }
+
+        /* ═══════ REVEAL ═══════ */
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ═══════ RESPONSIVE ═══════ */
+        @media (max-width: 640px) {
+            .tts-card { padding: 22px 16px; }
+            .voice-card { width: 100px; padding: 12px 8px; }
+            .vc-gender { width: 28px; height: 28px; font-size: 0.65rem; }
+            .vc-name { font-size: 0.72rem; }
+            .d-feature-grid { grid-template-columns: 1fr; }
+            .about-grid { grid-template-columns: 1fr 1fr; }
+            .control-row { flex-direction: column; align-items: stretch; }
+            .lang-select { min-width: 100%; }
+        }
+        @media (max-width: 400px) {
+            .about-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg">
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+    <div class="ambient-orb"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════ HEADER ════════ -->
+<header class="header" id="header">
+    <div class="container nav">
+        <a class="logo" href="#">
+            <div class="logo-icon"><i class="fas fa-microphone"></i></div>
+            <div class="logo-text">Voice<span>Lab</span></div>
+        </a>
+        <div class="nav-right">
+            <button class="theme-btn" id="themeBtn" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+            <button class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+        </div>
+    </div>
+</header>
+
+<!-- ════════ DRAWER OVERLAY ════════ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<!-- ════════ DRAWER ════════ -->
+<aside class="drawer" id="drawer">
+    <div class="drawer-header">
+        <h3><i class="fas fa-microphone" style="color:var(--primary);margin-right:8px;"></i> VoiceLab</h3>
+        <button class="drawer-close" id="drawerClose" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
+    </div>
+
+    <!-- Features -->
+    <div class="drawer-section" id="dsFeatures">
+        <button class="drawer-section-toggle"><i class="fas fa-bolt" style="color:var(--primary);"></i> Features <i class="fas fa-chevron-right"></i></button>
+        <div class="drawer-section-body"><div class="drawer-section-inner">
+            <div class="d-feature-grid">
+                <div class="d-feature-item"><i class="fas fa-wand-magic-sparkles"></i><h4>AI Voices</h4><p>30+ premium voices powered by ElevenLabs AI</p></div>
+                <div class="d-feature-item"><i class="fas fa-globe"></i><h4>24 Languages</h4><p>Support for 24+ languages worldwide</p></div>
+                <div class="d-feature-item"><i class="fas fa-venus-mars"></i><h4>Male & Female</h4><p>Choose from diverse male and female voices</p></div>
+                <div class="d-feature-item"><i class="fas fa-download"></i><h4>Instant Download</h4><p>Download generated audio files instantly</p></div>
+                <div class="d-feature-item"><i class="fas fa-gauge-high"></i><h4>Fast Generation</h4><p>Get your voice in seconds with AI engine</p></div>
+                <div class="d-feature-item"><i class="fas fa-shield-halved"></i><h4>Secure & Private</h4><p>Your data is never stored or shared</p></div>
+                <div class="d-feature-item"><i class="fas fa-palette"></i><h4>Modern UI</h4><p>Beautiful dark/light mode with animations</p></div>
+                <div class="d-feature-item"><i class="fas fa-mobile-screen"></i><h4>Responsive</h4><p>Works perfectly on all devices</p></div>
+            </div>
+        </div></div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="drawer-section" id="dsHowItWorks">
+        <button class="drawer-section-toggle"><i class="fas fa-list-ol" style="color:var(--secondary);"></i> How It Works <i class="fas fa-chevron-right"></i></button>
+        <div class="drawer-section-body"><div class="drawer-section-inner">
+            <div class="d-steps">
+                <div class="d-step"><div class="d-step-num">1</div><div><h4>Select Language</h4><p>Choose from 24 supported languages</p></div></div>
+                <div class="d-step"><div class="d-step-num">2</div><div><h4>Pick a Voice</h4><p>Browse male & female voices with unique styles</p></div></div>
+                <div class="d-step"><div class="d-step-num">3</div><div><h4>Enter Text</h4><p>Type or paste your text (up to 40,000 characters)</p></div></div>
+                <div class="d-step"><div class="d-step-num">4</div><div><h4>Generate & Download</h4><p>Click generate, listen, and download your audio</p></div></div>
+            </div>
+        </div></div>
+    </div>
+
+    <!-- Languages -->
+    <div class="drawer-section" id="dsLanguages">
+        <button class="drawer-section-toggle"><i class="fas fa-language" style="color:var(--accent);"></i> Languages (24) <i class="fas fa-chevron-right"></i></button>
+        <div class="drawer-section-body"><div class="drawer-section-inner">
+            <div class="d-lang-tags" id="drawerLangTags"></div>
+        </div></div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="drawer-section" id="dsFAQ">
+        <button class="drawer-section-toggle"><i class="fas fa-circle-question" style="color:#F59E0B;"></i> FAQ <i class="fas fa-chevron-right"></i></button>
+        <div class="drawer-section-body"><div class="drawer-section-inner">
+            <div class="d-faq-item"><button class="d-faq-q">What is VoiceLab? <i class="fas fa-chevron-down"></i></button><div class="d-faq-a"><div class="d-faq-a-inner">VoiceLab is a professional AI-powered text-to-speech platform that converts written text into natural-sounding voice using ElevenLabs AI technology. It supports 24+ languages and 30+ premium voices.</div></div></div>
+            <div class="d-faq-item"><button class="d-faq-q">How many voices are available? <i class="fas fa-chevron-down"></i></button><div class="d-faq-a"><div class="d-faq-a-inner">We offer 30+ unique voices across 24 languages, including both male and female options. Each voice has a distinct style and personality to suit your needs.</div></div></div>
+            <div class="d-faq-item"><button class="d-faq-q">Is it free to use? <i class="fas fa-chevron-down"></i></button><div class="d-faq-a"><div class="d-faq-a-inner">Yes, VoiceLab is free to use on the Poe platform. Simply enter your text, choose a voice, and generate audio instantly without any sign-up or hidden charges.</div></div></div>
+            <div class="d-faq-item"><button class="d-faq-q">Can I download the audio? <i class="fas fa-chevron-down"></i></button><div class="d-faq-a"><div class="d-faq-a-inner">Yes! After generating voice, you can download the audio file instantly using the Download button. Use it for videos, presentations, podcasts, or any other purpose.</div></div></div>
+            <div class="d-faq-item"><button class="d-faq-q">What is the character limit? <i class="fas fa-chevron-down"></i></button><div class="d-faq-a"><div class="d-faq-a-inner">You can convert up to 40,000 characters per generation, which is significantly more than most text-to-speech tools available online.</div></div></div>
+        </div></div>
+    </div>
+
+    <!-- Developer -->
+    <div class="drawer-section" id="dsDeveloper">
+        <button class="drawer-section-toggle"><i class="fas fa-code" style="color:#22C55E;"></i> Developer <i class="fas fa-chevron-right"></i></button>
+        <div class="drawer-section-body"><div class="drawer-section-inner">
+            <div class="d-dev-card">
+                <div class="d-dev-avatar">R</div>
+                <h4>Rubayet</h4>
+                <div class="d-dev-role">Full Stack Developer & AI Enthusiast</div>
+                <p>Building tools that make AI technology accessible to everyone. VoiceLab combines cutting-edge voice AI with modern design.</p>
+                <a href="https://t.me/Rubayet_dev" target="_blank" rel="noopener noreferrer" class="d-contact-btn"><i class="fab fa-telegram"></i> Contact on Telegram</a>
+            </div>
+        </div></div>
+    </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge"><i class="fas fa-bolt"></i> AI-Powered Voice Studio</div>
+            <h1>Text to <span class="text-glow">Voice</span> Studio</h1>
+            <p>Transform any text into natural speech with 30+ premium AI voices across 24 languages. Professional quality, instant results.</p>
+        </div>
+    </section>
+
+    <!-- TTS Tool -->
+    <section class="tts-section">
+        <div class="container">
+            <div class="tts-card">
+                <!-- Language -->
+                <div class="control-row">
+                    <span class="control-label"><i class="fas fa-globe" style="margin-right:6px;color:var(--primary);"></i>Language</span>
+                    <select class="lang-select" id="langSelect"></select>
+                </div>
+
+                <!-- Gender Filter -->
+                <div class="gender-filter" id="genderFilter">
+                    <button class="gender-tab active" data-filter="all">All Voices</button>
+                    <button class="gender-tab" data-filter="M"><i class="fas fa-mars" style="margin-right:4px;"></i>Male</button>
+                    <button class="gender-tab" data-filter="F"><i class="fas fa-venus" style="margin-right:4px;"></i>Female</button>
+                </div>
+
+                <!-- Voice Grid -->
+                <div class="voice-section-label" id="voiceLabel">Select a Voice</div>
+                <div class="voice-grid" id="voiceGrid"></div>
+
+                <!-- Textarea -->
+                <div class="textarea-wrap">
+                    <textarea class="tts-textarea" id="ttsInput" placeholder="Type or paste your text here..." maxlength="40000"></textarea>
+                </div>
+                <div class="textarea-footer">
+                    <div class="text-actions">
+                        <button class="ta-btn" id="pasteBtn"><i class="fas fa-paste"></i> Paste</button>
+                        <button class="ta-btn" id="copyBtn"><i class="fas fa-copy"></i> Copy</button>
+                        <button class="ta-btn" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+                    </div>
+                    <div class="text-counters">
+                        <span><span id="charCount">0</span> chars</span>
+                        <span><span id="wordCount">0</span> words</span>
+                    </div>
+                </div>
+
+                <!-- Generate -->
+                <button class="generate-btn" id="generateBtn">
+                    <span class="btn-label"><i class="fas fa-microphone"></i> Generate Voice</span>
+                    <span class="spinner"></span>
+                </button>
+
+                <!-- Loading -->
+                <div class="gen-loading" id="genLoading">
+                    <div class="gen-loading-dots">
+                        <div class="gen-dot"></div><div class="gen-dot"></div><div class="gen-dot"></div><div class="gen-dot"></div>
+                    </div>
+                    <p>Generating your voice... Please wait</p>
+                </div>
+
+                <!-- Audio Player -->
+                <div class="audio-result" id="audioResult">
+                    <div class="player-card">
+                        <div class="waveform" id="waveform"></div>
+                        <div class="player-row">
+                            <button class="play-btn" id="playBtn"><i class="fas fa-play"></i></button>
+                            <div class="progress-wrap">
+                                <span class="time-lbl" id="curTime">0:00</span>
+                                <div class="progress-track" id="progressTrack">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <span class="time-lbl" id="durTime">0:00</span>
+                            </div>
+                        </div>
+                        <div class="audio-actions">
+                            <button class="ta-btn" id="downloadBtn"><i class="fas fa-download"></i> Download</button>
+                            <button class="ta-btn" id="replayBtn"><i class="fas fa-rotate-right"></i> Replay</button>
+                            <button class="ta-btn" id="shareBtn"><i class="fas fa-share-nodes"></i> Share</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="history-section">
+                    <button class="history-toggle-btn" id="historyToggle">
+                        <i class="fas fa-clock-rotate-left"></i> Voice History
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="history-body" id="historyBody">
+                        <p class="history-empty" id="historyEmpty">No voice history yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Cards -->
+    <section class="about-section reveal">
+        <div class="container">
+            <h2>Why Choose <span class="text-glow">VoiceLab</span>?</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="ac-icon"><i class="fas fa-brain"></i></div>
+                    <h3>AI-Powered Engine</h3>
+                    <p>Powered by ElevenLabs AI, delivering the most natural and human-like voice synthesis available today.</p>
+                </div>
+                <div class="about-card">
+                    <div class="ac-icon" style="background:rgba(var(--secondary-rgb),0.1);"><i class="fas fa-users" style="color:var(--secondary);"></i></div>
+                    <h3>30+ Premium Voices</h3>
+                    <p>Choose from over 30 unique male and female voices, each with distinct personality and speaking style.</p>
+                </div>
+                <div class="about-card">
+                    <div class="ac-icon" style="background:rgba(var(--accent-rgb),0.1);"><i class="fas fa-earth-americas" style="color:var(--accent);"></i></div>
+                    <h3>24 Languages</h3>
+                    <p>Generate voice in 24 languages including English, Hindi, Arabic, Bengali, Spanish, French, and more.</p>
+                </div>
+                <div class="about-card">
+                    <div class="ac-icon" style="background:rgba(34,197,94,0.1);"><i class="fas fa-rocket" style="color:#22C55E;"></i></div>
+                    <h3>Fast & Free</h3>
+                    <p>Generate high-quality voice audio in seconds. No sign-up required, no hidden costs. Built by Rubayet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ════════ FOOTER ════════ -->
+<footer class="footer">
+    <div class="container">
+        <p>&copy; 2026 VoiceLab. All Rights Reserved. Developed by <strong>Rubayet</strong> &middot; <a href="https://t.me/Rubayet_dev" target="_blank" rel="noopener noreferrer">t.me/Rubayet_dev</a></p>
+    </div>
+</footer>
+
+<audio id="audioPlayer" preload="auto"></audio>
+
+<script>
+/* ═══════════════════════════════════════
+   VOICE DATA (unchanged, includes male & female)
+   ═══════════════════════════════════════ */
+const VOICE_DATA = {
+    en: { name: "English", flag: "\u{1F1FA}\u{1F1F8}", voices: [
+        { name: "Jessica", gender: "F", style: "Playful & Warm" },
+        { name: "Sarah", gender: "F", style: "Clear & Friendly" },
+        { name: "Matilda", gender: "F", style: "Warm & Gentle" },
+        { name: "Lily", gender: "F", style: "Soft & Soothing" },
+        { name: "Monika Sogam", gender: "F", style: "Rich & Expressive" },
+        { name: "George", gender: "M", style: "Deep & Confident" },
+        { name: "Will", gender: "M", style: "Energetic & Clear" },
+        { name: "Brian", gender: "M", style: "Smooth & Professional" },
+        { name: "River", gender: "M", style: "Calm & Natural" }
+    ]},
+    hi: { name: "Hindi", flag: "\u{1F1EE}\u{1F1F3}", voices: [
+        { name: "Vihana Huja", gender: "F", style: "Sweet & Clear" },
+        { name: "Kanika", gender: "F", style: "Warm & Expressive" },
+        { name: "Monika Sogam", gender: "F", style: "Deep & Soulful" },
+        { name: "Muskaan", gender: "F", style: "Bright & Cheerful" },
+        { name: "Saanu", gender: "F", style: "Soft & Gentle" },
+        { name: "Riya", gender: "F", style: "Young & Fresh" },
+        { name: "Devi", gender: "F", style: "Mature & Rich" },
+        { name: "Ranga", gender: "M", style: "Strong & Clear" },
+        { name: "Niraj", gender: "M", style: "Warm & Friendly" },
+        { name: "Liam", gender: "M", style: "Modern & Smooth" },
+        { name: "Raju", gender: "M", style: "Traditional & Deep" },
+        { name: "Leo", gender: "M", style: "Young & Vibrant" },
+        { name: "Manu", gender: "M", style: "Calm & Steady" },
+        { name: "River", gender: "M", style: "Natural & Flowing" }
+    ]},
+    bn: { name: "Bengali", flag: "\u{1F1E7}\u{1F1E9}", voices: [
+        { name: "Jessica", gender: "F", style: "Warm & Expressive" },
+        { name: "Lily", gender: "F", style: "Soft & Gentle" },
+        { name: "Matilda", gender: "F", style: "Clear & Friendly" },
+        { name: "Will", gender: "M", style: "Energetic & Natural" },
+        { name: "Brian", gender: "M", style: "Smooth & Professional" },
+        { name: "River", gender: "M", style: "Calm & Steady" }
+    ]},
+    ar: { name: "Arabic", flag: "\u{1F1F8}\u{1F1E6}", voices: [
+        { name: "Mona", gender: "F", style: "Elegant & Warm" },
+        { name: "Sarah", gender: "F", style: "Clear & Friendly" },
+        { name: "Sana", gender: "F", style: "Bright & Expressive" },
+        { name: "Laura", gender: "F", style: "Soft & Professional" },
+        { name: "Bill", gender: "M", style: "Deep & Authoritative" },
+        { name: "Mo Wiseman", gender: "M", style: "Warm & Engaging" },
+        { name: "Haytham", gender: "M", style: "Rich & Confident" },
+        { name: "George", gender: "M", style: "Smooth & Natural" }
+    ]},
+    es: { name: "Spanish", flag: "\u{1F1EA}\u{1F1F8}", voices: [
+        { name: "Sara Martin", gender: "F", style: "Warm & Vibrant" },
+        { name: "Regina Martin", gender: "F", style: "Elegant & Clear" },
+        { name: "David Martin", gender: "M", style: "Confident & Rich" },
+        { name: "Will", gender: "M", style: "Energetic & Modern" },
+        { name: "Efrayn", gender: "M", style: "Deep & Expressive" },
+        { name: "Alejandro", gender: "M", style: "Smooth & Warm" }
+    ]},
+    fr: { name: "French", flag: "\u{1F1EB}\u{1F1F7}", voices: [
+        { name: "Emilie", gender: "F", style: "Elegant & Refined" },
+        { name: "Roger", gender: "M", style: "Deep & Sophisticated" },
+        { name: "Louis", gender: "M", style: "Warm & Charming" }
+    ]},
+    de: { name: "German", flag: "\u{1F1E9}\u{1F1EA}", voices: [
+        { name: "Mila", gender: "F", style: "Warm & Clear" },
+        { name: "Emilia", gender: "F", style: "Bright & Friendly" },
+        { name: "Lea", gender: "F", style: "Soft & Natural" },
+        { name: "Leonie", gender: "F", style: "Young & Vibrant" },
+        { name: "Bill", gender: "M", style: "Deep & Confident" },
+        { name: "Otto", gender: "M", style: "Rich & Steady" },
+        { name: "Leon Stern", gender: "M", style: "Professional & Clear" }
+    ]},
+    zh: { name: "Chinese", flag: "\u{1F1E8}\u{1F1F3}", voices: [
+        { name: "Jessica", gender: "F", style: "Clear & Expressive" },
+        { name: "Lily", gender: "F", style: "Soft & Warm" },
+        { name: "James Gao", gender: "M", style: "Calm & Authoritative" },
+        { name: "Martin Li", gender: "M", style: "Warm & Engaging" },
+        { name: "Will", gender: "M", style: "Energetic & Modern" },
+        { name: "River", gender: "M", style: "Natural & Flowing" }
+    ]},
+    ja: { name: "Japanese", flag: "\u{1F1EF}\u{1F1F5}", voices: [
+        { name: "Alice", gender: "F", style: "Gentle & Clear" },
+        { name: "Jessica", gender: "F", style: "Warm & Expressive" },
+        { name: "Will", gender: "M", style: "Smooth & Natural" }
+    ]},
+    ko: { name: "Korean", flag: "\u{1F1F0}\u{1F1F7}", voices: [
+        { name: "Jessica", gender: "F", style: "Clear & Friendly" },
+        { name: "Alice", gender: "F", style: "Gentle & Warm" },
+        { name: "Will", gender: "M", style: "Energetic & Clear" },
+        { name: "Brian", gender: "M", style: "Smooth & Professional" }
+    ]},
+    pt: { name: "Portuguese", flag: "\u{1F1E7}\u{1F1F7}", voices: [
+        { name: "Lily", gender: "F", style: "Warm & Melodic" },
+        { name: "Jessica", gender: "F", style: "Bright & Vibrant" },
+        { name: "Alice", gender: "F", style: "Soft & Gentle" },
+        { name: "Will", gender: "M", style: "Energetic & Clear" },
+        { name: "Muhammad", gender: "M", style: "Deep & Rich" },
+        { name: "Onildo", gender: "M", style: "Warm & Natural" }
+    ]},
+    id: { name: "Indonesian", flag: "\u{1F1EE}\u{1F1E9}", voices: [
+        { name: "Jessica", gender: "F", style: "Friendly & Clear" },
+        { name: "Putra", gender: "M", style: "Warm & Engaging" },
+        { name: "Mahaputra", gender: "M", style: "Deep & Confident" }
+    ]},
+    vi: { name: "Vietnamese", flag: "\u{1F1FB}\u{1F1F3}", voices: [
+        { name: "Ca Dao", gender: "F", style: "Melodic & Warm" },
+        { name: "Trang", gender: "F", style: "Clear & Friendly" },
+        { name: "Jessica", gender: "F", style: "Bright & Expressive" },
+        { name: "Alice", gender: "F", style: "Soft & Gentle" },
+        { name: "Matilda", gender: "F", style: "Warm & Natural" },
+        { name: "Bill", gender: "M", style: "Deep & Authoritative" },
+        { name: "Liam", gender: "M", style: "Young & Vibrant" },
+        { name: "Trung Caha", gender: "M", style: "Rich & Steady" },
+        { name: "Van Phuc", gender: "M", style: "Calm & Professional" }
+    ]},
+    tr: { name: "Turkish", flag: "\u{1F1F9}\u{1F1F7}", voices: [
+        { name: "Belma", gender: "F", style: "Warm & Elegant" },
+        { name: "Sultan", gender: "F", style: "Rich & Expressive" },
+        { name: "Mahidevran", gender: "F", style: "Deep & Soulful" },
+        { name: "Cavit Pancar", gender: "M", style: "Confident & Clear" },
+        { name: "Sohbet Adami", gender: "M", style: "Friendly & Warm" }
+    ]},
+    it: { name: "Italian", flag: "\u{1F1EE}\u{1F1F9}", voices: [
+        { name: "Alice", gender: "F", style: "Elegant & Clear" },
+        { name: "Lily", gender: "F", style: "Warm & Melodic" },
+        { name: "Carmelo", gender: "M", style: "Rich & Passionate" },
+        { name: "Luca", gender: "M", style: "Smooth & Charming" }
+    ]},
+    pl: { name: "Polish", flag: "\u{1F1F5}\u{1F1F1}", voices: [
+        { name: "Lily", gender: "F", style: "Soft & Warm" },
+        { name: "Alice", gender: "F", style: "Clear & Friendly" },
+        { name: "Robert", gender: "M", style: "Deep & Authoritative" },
+        { name: "Rob", gender: "M", style: "Casual & Warm" },
+        { name: "Eric", gender: "M", style: "Professional & Clear" },
+        { name: "Pawel", gender: "M", style: "Calm & Steady" }
+    ]},
+    sv: { name: "Swedish", flag: "\u{1F1F8}\u{1F1EA}", voices: [
+        { name: "Jessica", gender: "F", style: "Bright & Friendly" },
+        { name: "Charlotte", gender: "F", style: "Elegant & Warm" },
+        { name: "Will", gender: "M", style: "Energetic & Clear" },
+        { name: "Chris", gender: "M", style: "Smooth & Natural" }
+    ]},
+    ro: { name: "Romanian", flag: "\u{1F1F7}\u{1F1F4}", voices: [
+        { name: "Charlotte", gender: "F", style: "Warm & Refined" },
+        { name: "Lily", gender: "F", style: "Soft & Gentle" },
+        { name: "Eric", gender: "M", style: "Clear & Confident" },
+        { name: "Bill", gender: "M", style: "Deep & Steady" },
+        { name: "Brian", gender: "M", style: "Professional & Warm" }
+    ]},
+    no: { name: "Norwegian", flag: "\u{1F1F3}\u{1F1F4}", voices: [
+        { name: "Charlotte", gender: "F", style: "Elegant & Clear" },
+        { name: "Chris", gender: "M", style: "Calm & Natural" }
+    ]},
+    tl: { name: "Filipino", flag: "\u{1F1F5}\u{1F1ED}", voices: [
+        { name: "Alice", gender: "F", style: "Friendly & Clear" },
+        { name: "Matilda", gender: "F", style: "Warm & Gentle" },
+        { name: "Roger", gender: "M", style: "Confident & Deep" },
+        { name: "Brian", gender: "M", style: "Smooth & Engaging" }
+    ]},
+    th: { name: "Thai", flag: "\u{1F1F9}\u{1F1ED}", voices: [
+        { name: "Jessica", gender: "F", style: "Warm & Expressive" },
+        { name: "Matilda", gender: "F", style: "Soft & Gentle" },
+        { name: "Will", gender: "M", style: "Energetic & Clear" },
+        { name: "Brian", gender: "M", style: "Smooth & Natural" }
+    ]},
+    hu: { name: "Hungarian", flag: "\u{1F1ED}\u{1F1FA}", voices: [
+        { name: "Sarah", gender: "F", style: "Clear & Warm" },
+        { name: "Brian", gender: "M", style: "Smooth & Professional" }
+    ]},
+    fi: { name: "Finnish", flag: "\u{1F1EB}\u{1F1EE}", voices: [
+        { name: "Callum", gender: "M", style: "Deep & Calm" },
+        { name: "River", gender: "M", style: "Natural & Flowing" }
+    ]},
+    cs: { name: "Czech", flag: "\u{1F1E8}\u{1F1FF}", voices: [
+        { name: "Pawel", gender: "M", style: "Clear & Steady" }
+    ]}
+};
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+const state = {
+    isDark: false,
+    selectedLang: "en",
+    selectedVoice: "Jessica",
+    genderFilter: "all",
+    isPlaying: false,
+    currentAudioUrl: null,
+    history: [],
+    wfAnimId: null
+};
+
+/* ═══════════════════════════════════════
+   DOM REFS
+   ═══════════════════════════════════════ */
+const qs = (s) => document.querySelector(s);
+const qsa = (s) => document.querySelectorAll(s);
+
+const langSelect = qs("#langSelect");
+const voiceGrid = qs("#voiceGrid");
+const voiceLabel = qs("#voiceLabel");
+const ttsInput = qs("#ttsInput");
+const charCount = qs("#charCount");
+const wordCount = qs("#wordCount");
+const generateBtn = qs("#generateBtn");
+const genLoading = qs("#genLoading");
+const audioResult = qs("#audioResult");
+const audioPlayer = qs("#audioPlayer");
+const playBtn = qs("#playBtn");
+const progressTrack = qs("#progressTrack");
+const progressFill = qs("#progressFill");
+const curTime = qs("#curTime");
+const durTime = qs("#durTime");
+const waveformEl = qs("#waveform");
+const historyBody = qs("#historyBody");
+const historyEmpty = qs("#historyEmpty");
+
+/* ═══════════════════════════════════════
+   THEME
+   ═══════════════════════════════════════ */
+function setTheme(dark) {
+    state.isDark = dark;
+    document.documentElement.classList.toggle("dark", dark);
+    qs("#themeBtn i").className = dark ? "fas fa-sun" : "fas fa-moon";
+}
+
+if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    setTheme(true);
+}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(e) { setTheme(e.matches); });
+qs("#themeBtn").addEventListener("click", function() { setTheme(!state.isDark); });
+
+/* ═══════════════════════════════════════
+   HEADER SCROLL
+   ═══════════════════════════════════════ */
+window.addEventListener("scroll", function() {
+    qs("#header").classList.toggle("scrolled", window.scrollY > 30);
+}, { passive: true });
+
+/* ═══════════════════════════════════════
+   DRAWER (unchanged)
+   ═══════════════════════════════════════ */
+function openDrawer() { qs("#drawer").classList.add("open"); qs("#drawerOverlay").classList.add("visible"); }
+function closeDrawer() { qs("#drawer").classList.remove("open"); qs("#drawerOverlay").classList.remove("visible"); }
+qs("#menuBtn").addEventListener("click", openDrawer);
+qs("#drawerClose").addEventListener("click", closeDrawer);
+qs("#drawerOverlay").addEventListener("click", closeDrawer);
+
+// Drawer sections toggle
+qsa(".drawer-section-toggle").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        var section = btn.parentElement;
+        var wasOpen = section.classList.contains("open");
+        qsa(".drawer-section").forEach(function(s) { s.classList.remove("open"); });
+        if (!wasOpen) section.classList.add("open");
+    });
+});
+
+// FAQ toggle
+qsa(".d-faq-q").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+        var item = btn.parentElement;
+        var wasOpen = item.classList.contains("open");
+        qsa(".d-faq-item").forEach(function(fi) {
+            fi.classList.remove("open");
+            fi.querySelector(".d-faq-a").style.maxHeight = null;
+        });
+        if (!wasOpen) {
+            item.classList.add("open");
+            item.querySelector(".d-faq-a").style.maxHeight = item.querySelector(".d-faq-a").scrollHeight + "px";
+        }
+    });
+});
+
+/* ═══════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════ */
+function showToast(msg, type) {
+    type = type || "info";
+    var icons = { success: "fa-circle-check", error: "fa-circle-xmark", info: "fa-circle-info" };
+    var toast = document.createElement("div");
+    toast.className = "toast toast-" + type;
+    toast.innerHTML = '<i class="fas ' + (icons[type] || icons.info) + '"></i> ' + escapeHTML(msg);
+    qs("#toastContainer").appendChild(toast);
+    requestAnimationFrame(function() { requestAnimationFrame(function() { toast.classList.add("show"); }); });
+    setTimeout(function() {
+        toast.classList.remove("show");
+        setTimeout(function() { toast.remove(); }, 400);
+    }, 3500);
+}
+
+function escapeHTML(str) {
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+/* ═══════════════════════════════════════
+   LANGUAGE SELECT INIT
+   ═══════════════════════════════════════ */
+function populateLanguages() {
+    langSelect.innerHTML = "";
+    var keys = Object.keys(VOICE_DATA);
+    keys.forEach(function(code) {
+        var lang = VOICE_DATA[code];
+        var opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = lang.flag + " " + lang.name + " (" + lang.voices.length + " voices)";
+        langSelect.appendChild(opt);
+    });
+    langSelect.value = state.selectedLang;
+
+    // Drawer language tags
+    var tagContainer = qs("#drawerLangTags");
+    if (tagContainer) {
+        tagContainer.innerHTML = "";
+        keys.forEach(function(code) {
+            var lang = VOICE_DATA[code];
+            var tag = document.createElement("span");
+            tag.className = "d-lang-tag";
+            tag.textContent = lang.flag + " " + lang.name;
+            tagContainer.appendChild(tag);
+        });
+    }
+}
+
+langSelect.addEventListener("change", function() {
+    state.selectedLang = langSelect.value;
+    var langVoices = VOICE_DATA[state.selectedLang].voices;
+    var found = langVoices.find(function(v) { return v.name === state.selectedVoice; });
+    if (!found && langVoices.length > 0) {
+        state.selectedVoice = langVoices[0].name;
+    }
+    renderVoices();
+});
+
+/* ═══════════════════════════════════════
+   VOICE GRID RENDER
+   ═══════════════════════════════════════ */
+function renderVoices() {
+    var lang = VOICE_DATA[state.selectedLang];
+    if (!lang) return;
+    var voices = lang.voices;
+    var filter = state.genderFilter;
+    if (filter !== "all") {
+        voices = voices.filter(function(v) { return v.gender === filter; });
+    }
+
+    var maleCount = lang.voices.filter(function(v) { return v.gender === "M"; }).length;
+    var femaleCount = lang.voices.filter(function(v) { return v.gender === "F"; }).length;
+    voiceLabel.textContent = "Select a Voice \u2022 " + lang.voices.length + " available (" + maleCount + " male, " + femaleCount + " female)";
+
+    voiceGrid.innerHTML = "";
+    if (voices.length === 0) {
+        voiceGrid.innerHTML = '<div class="no-voices-msg">No ' + (filter === "M" ? "male" : "female") + ' voices for this language</div>';
+        return;
+    }
+
+    voices.forEach(function(voice) {
+        var card = document.createElement("div");
+        card.className = "voice-card" + (voice.name === state.selectedVoice ? " selected" : "");
+        card.innerHTML =
+            '<div class="vc-gender ' + (voice.gender === "M" ? "male" : "female") + '">' +
+                '<i class="fas fa-' + (voice.gender === "M" ? "mars" : "venus") + '"></i>' +
+            '</div>' +
+            '<div class="vc-name">' + escapeHTML(voice.name) + '</div>' +
+            '<div class="vc-style">' + escapeHTML(voice.style) + '</div>';
+        card.addEventListener("click", function() {
+            state.selectedVoice = voice.name;
+            renderVoices();
+        });
+        voiceGrid.appendChild(card);
+    });
+}
+
+// Gender filter tabs
+qs("#genderFilter").addEventListener("click", function(e) {
+    var tab = e.target.closest(".gender-tab");
+    if (!tab) return;
+    qsa(".gender-tab").forEach(function(t) { t.classList.remove("active"); });
+    tab.classList.add("active");
+    state.genderFilter = tab.dataset.filter;
+    renderVoices();
+});
+
+/* ═══════════════════════════════════════
+   TEXT COUNTERS
+   ═══════════════════════════════════════ */
+function updateCounters() {
+    var text = ttsInput.value;
+    charCount.textContent = text.length;
+    wordCount.textContent = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+}
+ttsInput.addEventListener("input", updateCounters);
+
+/* ═══════════════════════════════════════
+   TEXT ACTIONS
+   ═══════════════════════════════════════ */
+qs("#pasteBtn").addEventListener("click", function() {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function(text) {
+            ttsInput.value = text;
+            updateCounters();
+            showToast("Text pasted!", "success");
+        }).catch(function() {
+            showToast("Clipboard access unavailable", "error");
+        });
+    } else {
+        showToast("Clipboard read not available here", "error");
+    }
+});
+qs("#copyBtn").addEventListener("click", function() {
+    if (!ttsInput.value.trim()) { showToast("No text to copy", "error"); return; }
+    navigator.clipboard.writeText(ttsInput.value).then(function() { showToast("Copied!", "success"); });
+});
+qs("#clearBtn").addEventListener("click", function() {
+    ttsInput.value = "";
+    updateCounters();
+    showToast("Cleared", "info");
+});
+
+/* ═══════════════════════════════════════
+   WAVEFORM
+   ═══════════════════════════════════════ */
+var WF_BARS = 40;
+function initWaveform() {
+    waveformEl.innerHTML = "";
+    for (var i = 0; i < WF_BARS; i++) {
+        var bar = document.createElement("div");
+        bar.className = "wf-bar";
+        waveformEl.appendChild(bar);
+    }
+}
+initWaveform();
+
+function startWaveformAnim() {
+    var bars = waveformEl.querySelectorAll(".wf-bar");
+    function frame() {
+        if (!state.isPlaying) { stopWaveformAnim(); return; }
+        bars.forEach(function(bar) {
+            bar.style.height = (Math.random() * 38 + 6) + "px";
+        });
+        state.wfAnimId = requestAnimationFrame(frame);
+    }
+    frame();
+}
+function stopWaveformAnim() {
+    if (state.wfAnimId) cancelAnimationFrame(state.wfAnimId);
+    waveformEl.querySelectorAll(".wf-bar").forEach(function(b) { b.style.height = "6px"; });
+}
+
+/* ═══════════════════════════════════════
+   AUDIO PLAYER
+   ═══════════════════════════════════════ */
+function fmtTime(s) {
+    if (isNaN(s)) return "0:00";
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ":" + (sec < 10 ? "0" : "") + sec;
+}
+
+audioPlayer.addEventListener("loadedmetadata", function() {
+    durTime.textContent = fmtTime(audioPlayer.duration);
+});
+audioPlayer.addEventListener("timeupdate", function() {
+    if (audioPlayer.duration) {
+        progressFill.style.width = (audioPlayer.currentTime / audioPlayer.duration * 100) + "%";
+        curTime.textContent = fmtTime(audioPlayer.currentTime);
+    }
+});
+audioPlayer.addEventListener("ended", function() {
+    state.isPlaying = false;
+    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    stopWaveformAnim();
+});
+
+playBtn.addEventListener("click", function() {
+    if (state.isPlaying) {
+        audioPlayer.pause();
+        state.isPlaying = false;
+        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+        stopWaveformAnim();
+    } else {
+        audioPlayer.play();
+        state.isPlaying = true;
+        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        startWaveformAnim();
+    }
+});
+
+progressTrack.addEventListener("click", function(e) {
+    var rect = progressTrack.getBoundingClientRect();
+    var ratio = (e.clientX - rect.left) / rect.width;
+    if (audioPlayer.duration) audioPlayer.currentTime = ratio * audioPlayer.duration;
+});
+
+/* ═══════════════════════════════════════
+   GENERATE VOICE (FIXED: uses provided API)
+   ═══════════════════════════════════════ */
+async function generateVoice() {
+    var text = ttsInput.value.trim();
+    if (!text) { showToast("Please enter text first", "error"); return; }
+    if (!state.selectedVoice) { showToast("Please select a voice", "error"); return; }
+
+    // Reset player
+    audioResult.classList.remove("visible");
+    state.isPlaying = false;
+    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+    stopWaveformAnim();
+
+    generateBtn.classList.add("loading");
+    generateBtn.disabled = true;
+    genLoading.classList.add("visible");
+
+    try {
+        const encodedText = encodeURIComponent(text);
+        const langCode = state.selectedLang;
+        const apiUrl = `https://www.gajarbotol.site/Tech_master/api/text-to-voice.php?text=${encodedText}&lang=${langCode}`;
+
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+            throw new Error(`HTTP error ${response.status}`);
+        }
+        const blob = await response.blob();
+        const audioUrl = URL.createObjectURL(blob);
+
+        state.currentAudioUrl = audioUrl;
+        audioPlayer.src = audioUrl;
+        audioResult.classList.add("visible");
+        progressFill.style.width = "0%";
+        curTime.textContent = "0:00";
+        durTime.textContent = "0:00";
+
+        // Try to autoplay
+        try {
+            await audioPlayer.play();
+            state.isPlaying = true;
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            startWaveformAnim();
+        } catch (playErr) {
+            // Autoplay may be blocked; ignore
+        }
+
+        // Add to history
+        const langName = VOICE_DATA[langCode]?.name || langCode;
+        addToHistory(text, langName, state.selectedVoice, audioUrl);
+        showToast("Voice generated successfully!", "success");
+    } catch (err) {
+        showToast("Error: " + (err.message || "Failed to generate voice"), "error");
+    } finally {
+        generateBtn.classList.remove("loading");
+        generateBtn.disabled = false;
+        genLoading.classList.remove("visible");
+    }
+}
+
+generateBtn.addEventListener("click", generateVoice);
+
+/* ═══════════════════════════════════════
+   AUDIO ACTIONS (download, replay, share)
+   ═══════════════════════════════════════ */
+qs("#downloadBtn").addEventListener("click", async function() {
+    if (!state.currentAudioUrl) { showToast("No audio to download", "error"); return; }
+    try {
+        var resp = await fetch(state.currentAudioUrl);
+        var blob = await resp.blob();
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "voicelab-" + Date.now() + ".mp3";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 5000);
+        showToast("Download started!", "success");
+    } catch (_e) {
+        // fallback
+        var link = document.createElement("a");
+        link.href = state.currentAudioUrl;
+        link.download = "voicelab-" + Date.now() + ".mp3";
+        link.target = "_blank";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+});
+
+qs("#replayBtn").addEventListener("click", function() {
+    if (!state.currentAudioUrl) return;
+    audioPlayer.currentTime = 0;
+    audioPlayer.play();
+    state.isPlaying = true;
+    playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+    startWaveformAnim();
+});
+
+qs("#shareBtn").addEventListener("click", function() {
+    if (!state.currentAudioUrl) { showToast("Generate voice first", "error"); return; }
+    navigator.clipboard.writeText(state.currentAudioUrl).then(function() {
+        showToast("Audio link copied!", "success");
+    });
+});
+
+/* ═══════════════════════════════════════
+   HISTORY
+   ═══════════════════════════════════════ */
+function addToHistory(text, langName, voiceName, audioUrl) {
+    var entry = {
+        text: text,
+        langName: langName,
+        voiceName: voiceName,
+        audioUrl: audioUrl,
+        time: new Date().toLocaleTimeString()
+    };
+    state.history.unshift(entry);
+    if (state.history.length > 10) state.history.pop();
+    renderHistory();
+}
+
+function renderHistory() {
+    historyEmpty.style.display = state.history.length === 0 ? "block" : "none";
+    var existing = historyBody.querySelectorAll(".history-item");
+    existing.forEach(function(el) { el.remove(); });
+
+    state.history.forEach(function(entry) {
+        var item = document.createElement("div");
+        item.className = "history-item";
+        item.innerHTML =
+            '<div class="hi-icon"><i class="fas fa-play"></i></div>' +
+            '<div class="hi-info">' +
+                '<div class="hi-text">' + escapeHTML(entry.text) + '</div>' +
+                '<div class="hi-meta">' + escapeHTML(entry.voiceName) + ' \u00B7 ' + escapeHTML(entry.langName) + ' \u00B7 ' + entry.time + '</div>' +
+            '</div>';
+        item.addEventListener("click", function() {
+            audioPlayer.src = entry.audioUrl;
+            state.currentAudioUrl = entry.audioUrl;
+            audioResult.classList.add("visible");
+            audioPlayer.play();
+            state.isPlaying = true;
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            startWaveformAnim();
+            showToast("Playing from history", "info");
+        });
+        historyBody.appendChild(item);
+    });
+}
+
+qs("#historyToggle").addEventListener("click", function() {
+    historyBody.classList.toggle("open");
+});
+
+/* ═══════════════════════════════════════
+   KEYBOARD SHORTCUT
+   ═══════════════════════════════════════ */
+document.addEventListener("keydown", function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (document.activeElement === ttsInput) generateVoice();
+    }
+});
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════ */
+var revealObs = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            revealObs.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.1 });
+qsa(".reveal").forEach(function(el) { revealObs.observe(el); });
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+populateLanguages();
+renderVoices();
+</script>
+</body>
+</html>
